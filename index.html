@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mongolian Music & Art | B. Munkh-Amgalanbaatar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        steppe: {
+                            gold: '#D4AF37',
+                            amber: '#B8860B',
+                            sky: '#1E40AF',
+                            deep: '#0B1120',
+                            card: '#131C31',
+                            crimson: '#991B1B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Slide Transitions & Subtle Steppe Aesthetic */
+        body {
+            background-color: #060913;
+            color: #f1f5f9;
+            overflow: hidden;
+            user-select: none;
+        }
+        .slide-canvas {
+            aspect-ratio: 16 / 9;
+            max-width: 100vw;
+            max-height: calc(100vh - 110px);
+            width: 100%;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.25);
+        }
+        .slide-item {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(16px) scale(0.99);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.45s;
+            pointer-events: none;
+        }
+        .slide-item.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            z-index: 10;
+        }
+        /* Subtle Ulzii-inspired border accent */
+        .gold-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+        }
+        /* Custom scrollbar for dense slide content on small screens */
+        .slide-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .slide-scroll::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.03);
+        }
+        .slide-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.4);
+            border-radius: 10px;
+        }
+        /* Video button pulse hover */
+        .video-btn {
+            transition: all 0.25s ease;
+        }
+        .video-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.45);
+        }
+        /* Presentation background texture */
+        .bg-pattern {
+            background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between bg-pattern">
+
+    <!-- Top Header Bar -->
+    <header class="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-white/10 bg-[#0B1120]/90 backdrop-blur-md z-30 shrink-0">
+        <div class="flex items-center gap-3">
+            <!-- Soyombo-inspired Minimal Emblem SVG -->
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-700/10 border border-amber-400/40 flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14 6L12 8L10 6L12 2ZM12 9A3 3 0 1 1 12 15A3 3 0 0 1 12 9ZM7 17H17V19H7V17ZM5 20H19V22H5V20Z"/>
+                </svg>
+            </div>
+            <div class="hidden sm:block">
+                <h1 class="text-xs font-bold tracking-wider uppercase text-amber-400/90" data-i18n="headerTitle">Mongolian Music & Art</h1>
+                <p class="text-[11px] text-slate-400" data-i18n="headerSub">English Assignment • B. Munkh-Amgalanbaatar</p>
+            </div>
+        </div>
+
+        <!-- Center Slide Counter -->
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-300 bg-white/5 px-3 py-1 rounded-full border border-white/10">
+            <span class="text-amber-400 font-bold" id="currentSlideNum">1</span>
+            <span class="text-slate-500">/</span>
+            <span id="totalSlidesNum">12</span>
+            <span class="hidden md:inline text-slate-500 ml-2">•</span>
+            <span class="hidden md:inline text-slate-400" data-i18n="estTime">15–20 Min Deck</span>
+        </div>
+
+        <!-- Right Controls: Language Toggle (EN / MN) & Fullscreen -->
+        <div class="flex items-center gap-2.5">
+            <!-- Small MN Toggle requested by user -->
+            <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-700 border border-amber-400/40 rounded-full px-3 py-1 transition-all cursor-pointer group" title="Toggle English / Mongolian">
+                <span id="badgeEN" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 transition-all">EN</span>
+                <span id="badgeMN" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full text-slate-400 transition-all">MN</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition-all" title="Fullscreen">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Presentation Canvas Stage (16:9 Centered) -->
+    <main class="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden relative">
+        <div id="presentationCanvas" class="slide-canvas relative rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#0B1120] to-[#080D1A] overflow-hidden border border-amber-400/20">
+
+            <!-- Decorative Corner Accents -->
+            <div class="pointer-events-none absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-amber-400/30 rounded-tl-2xl z-20"></div>
+            <div class="pointer-events-none absolute top-0 right-0 w-16 h-16 border-t-2 border-r-2 border-amber-400/30 rounded-tr-2xl z-20"></div>
+            <div class="pointer-events-none absolute bottom-0 left-0 w-16 h-16 border-b-2 border-l-2 border-amber-400/30 rounded-bl-2xl z-20"></div>
+            <div class="pointer-events-none absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-amber-400/30 rounded-br-2xl z-20"></div>
+
+            <!-- SLIDE 1: Title Slide -->
+            <section class="slide-item active flex flex-col items-center justify-center text-center p-6 sm:p-12 md:p-16" data-slide="1">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-medium mb-6 tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span data-i18n="s1_badge">English Assignment • Cultural Research Presentation</span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-4 tracking-tight">
+                    <span class="bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-200 bg-clip-text text-transparent" data-i18n="s1_title">Mongolian Music & Art</span>
+                </h1>
+
+                <p class="text-sm sm:text-lg md:text-xl text-slate-300 max-w-2xl mb-8 font-light leading-relaxed" data-i18n="s1_subtitle">
+                    From Steppe Nomadic Traditions & UNESCO Heritage to Global Contemporary Culture
+                </p>
+
+                <div class="gold-divider w-48 mb-8"></div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 text-xs sm:text-sm text-slate-300 bg-white/5 px-6 py-3.5 rounded-2xl border border-white/10">
+                    <div>
+                        <span class="text-slate-400 block text-[11px] uppercase tracking-wider" data-i18n="s1_prepLabel">Prepared By</span>
+                        <span class="font-semibold text-white text-sm sm:text-base">B. Munkh-Amgalanbaatar</span>
+                    </div>
+                    <div class="hidden sm:block w-px h-8 bg-white/15"></div>
+                    <div>
+                        <span class="text-slate-400 block text-[11px] uppercase tracking-wider" data-i18n="s1_dateLabel">Research Year</span>
+                        <span class="font-semibold text-amber-300 text-sm sm:text-base">2026</span>
+                    </div>
+                    <div class="hidden sm:block w-px h-8 bg-white/15"></div>
+                    <div>
+                        <span class="text-slate-400 block text-[11px] uppercase tracking-wider" data-i18n="s1_durLabel">Duration</span>
+                        <span class="font-semibold text-white text-sm sm:text-base" data-i18n="s1_durVal">15–20 Minutes</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Introduction & Cultural Context -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="2">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s2_kicker">01 • Overview</span>
+                        <span class="text-xs text-slate-500">02</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-6" data-i18n="s2_title">A Living Nomadic Cultural System</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+                            <p data-i18n="s2_p1">
+                                Mongolian music and art are shaped by <strong class="text-white">nomadic pastoralism, the steppe environment, shamanism, Tibetan Buddhism</strong>, 20th-century socialism, and post-1990 globalization.
+                            </p>
+                            <p data-i18n="s2_p2">
+                                Rather than existing as isolated museum pieces, traditional arts are <strong class="text-amber-300">utilitarian and social</strong>: portable ger frames display carved cosmology, the <em>morin khuur</em> accompanies heroic epics and camel-birthing rituals, and ornamental patterns carry wishes for protection.
+                            </p>
+                            <div class="p-4 rounded-xl bg-amber-400/10 border border-amber-400/20 text-xs sm:text-sm text-amber-100">
+                                <span class="font-bold block text-amber-300 mb-1" data-i18n="s2_noteTitle">Important Nuance:</span>
+                                <span data-i18n="s2_noteBody">Traditions are dynamic—not frozen blueprints. Regional styles vary between eastern Khalkha and western Oirat communities.</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+                                <div class="text-2xl sm:text-4xl font-extrabold text-amber-400 mb-1">19</div>
+                                <div class="text-xs sm:text-sm font-medium text-white" data-i18n="s2_stat1">UNESCO Heritage Elements</div>
+                                <div class="text-[11px] text-slate-400 mt-1" data-i18n="s2_stat1Sub">As of 2026</div>
+                            </div>
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+                                <div class="text-2xl sm:text-4xl font-extrabold text-sky-400 mb-1">2,000+</div>
+                                <div class="text-xs sm:text-sm font-medium text-white" data-i18n="s2_stat2">Years of Long Song</div>
+                                <div class="text-[11px] text-slate-400 mt-1" data-i18n="s2_stat2Sub">Urtiin Duu History</div>
+                            </div>
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+                                <div class="text-2xl sm:text-4xl font-extrabold text-emerald-400 mb-1">1,500+</div>
+                                <div class="text-xs sm:text-sm font-medium text-white" data-i18n="s2_stat3">Traditional Patterns</div>
+                                <div class="text-[11px] text-slate-400 mt-1" data-i18n="s2_stat3Sub">Khee Ugalz Motifs</div>
+                            </div>
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+                                <div class="text-2xl sm:text-4xl font-extrabold text-rose-400 mb-1">900M</div>
+                                <div class="text-xs sm:text-sm font-medium text-white" data-i18n="s2_stat4">Global Streams</div>
+                                <div class="text-[11px] text-slate-400 mt-1" data-i18n="s2_stat4Sub">The Hu (Hunnu Rock)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: UNESCO Intangible Cultural Heritage Snapshot -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="3">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s3_kicker">02 • Global Recognition</span>
+                        <span class="text-xs text-slate-500">03</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-2" data-i18n="s3_title">UNESCO Intangible Cultural Heritage</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-5" data-i18n="s3_sub">Mongolia ratified the UNESCO Convention on June 29, 2005 (11 Representative • 8 Urgent Safeguarding)</p>
+
+                    <div class="overflow-x-auto rounded-xl border border-white/10 bg-slate-900/60">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-white/5 text-amber-300 uppercase text-[10px] sm:text-xs tracking-wider">
+                                <tr>
+                                    <th class="p-3" data-i18n="s3_th1">Element</th>
+                                    <th class="p-3" data-i18n="s3_th2">Year</th>
+                                    <th class="p-3" data-i18n="s3_th3">UNESCO List</th>
+                                    <th class="p-3" data-i18n="s3_th4">Domain</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-slate-200">
+                                <tr><td class="p-2.5 font-medium">Urtiin Duu (Long Song) & Morin Khuur</td><td class="p-2.5 text-amber-300">2008</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Representative</span></td><td class="p-2.5 text-slate-400">Vocal & Instrumental</td></tr>
+                                <tr><td class="p-2.5 font-medium">Tsuur, Biyelgee Dance & Mongol Tuuli</td><td class="p-2.5 text-amber-300">2009</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Urgent Safeguarding</span></td><td class="p-2.5 text-slate-400">Flute, Dance, Oral Epic</td></tr>
+                                <tr><td class="p-2.5 font-medium">Mongolian Traditional Art of Khöömei</td><td class="p-2.5 text-amber-300">2010</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Representative</span></td><td class="p-2.5 text-slate-400">Throat / Overtone Singing</td></tr>
+                                <tr><td class="p-2.5 font-medium">Limbe Circular Breathing Technique</td><td class="p-2.5 text-amber-300">2011</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Urgent Safeguarding</span></td><td class="p-2.5 text-slate-400">Transverse Flute Music</td></tr>
+                                <tr><td class="p-2.5 font-medium">Mongolian Calligraphy & Mongol Ger</td><td class="p-2.5 text-amber-300">2013</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">Urgent / Rep.</span></td><td class="p-2.5 text-slate-400">Vertical Script & Architecture</td></tr>
+                                <tr><td class="p-2.5 font-medium">Camel Coaxing Ritual (Inge Khööslökh)</td><td class="p-2.5 text-amber-300">2015</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">Urgent Safeguarding</span></td><td class="p-2.5 text-slate-400">Herding Ritual & Music</td></tr>
+                                <tr><td class="p-2.5 font-medium">Traditional Felt Making</td><td class="p-2.5 text-amber-300">2026</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">Representative</span></td><td class="p-2.5 text-slate-400">Textile Craftsmanship</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Vocal Traditions - Khöömei (Throat Singing) -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="4">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s4_kicker">03 • Traditional Vocal Music</span>
+                        <span class="text-xs text-slate-500">04</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-6" data-i18n="s4_title">Khöömei: Throat & Overtone Singing</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
+                        <div class="md:col-span-3 space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+                            <p data-i18n="s4_p1">
+                                Originating in the <strong class="text-white">Altai Mountains of western Mongolia</strong>, <em>khöömei</em> (or <em>hooliin chor</em>, "throat harmony") allows a single vocalist to produce <strong class="text-amber-300">two or more distinct pitches simultaneously</strong>: a low drone paired with whistle-like harmonic overtones.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                    <h4 class="font-bold text-amber-300 text-xs uppercase mb-1">Shakhaa</h4>
+                                    <p class="text-xs text-slate-300" data-i18n="s4_t1">Pressure-based technique shaping high harmonics with throat, tongue, and lips.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                    <h4 class="font-bold text-sky-300 text-xs uppercase mb-1">Kharkhiraa</h4>
+                                    <p class="text-xs text-slate-300" data-i18n="s4_t2">Deep, resonant growling bass drone paired with shimmering overtones.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 sm:col-span-2">
+                                    <h4 class="font-bold text-emerald-300 text-xs uppercase mb-1">Isgeree & Evolution</h4>
+                                    <p class="text-xs text-slate-300" data-i18n="s4_t3">Bright whistling melodies. Transitioned from herding rituals to concert stages in the early 1950s (pioneered by S. Tsedee of Khovd), with growing numbers of female performers today.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900 border border-amber-400/25 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">Featured Video</div>
+                                <h3 class="text-base font-bold text-white mb-2">UNESCO: Art of Khöömei</h3>
+                                <p class="text-xs text-slate-400 mb-4" data-i18n="s4_vidDesc">Watch authentic Mongolian master throat singers demonstrating overtone harmony.</p>
+                            </div>
+                            <a href="https://www.youtube.com/watch?v=hV8EJOvvPvY" target="_blank" rel="noopener noreferrer" class="video-btn flex items-center justify-center gap-2.5 w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm shadow-lg">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                <span data-i18n="watchVideo">Watch on YouTube</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Urtiin Duu (Long Song) & Other Vocal Genres -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="5">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s5_kicker">04 • Traditional Vocal Music</span>
+                        <span class="text-xs text-slate-500">05</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-6" data-i18n="s5_title">Urtiin Duu (Long Song) & Oral Epics</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+                        <div class="md:col-span-3 space-y-4">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+                                <h3 class="text-lg font-bold text-amber-300 mb-2" data-i18n="s5_urtiinTitle">Urtiin Duu (Long Song)</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3" data-i18n="s5_urtiinBody">
+                                    Dating back roughly 2,000 years, each syllable is stretched across ornate melodies—a <strong>4-minute song may contain as few as 10 words</strong>. Characterized by free rhythm, wide vocal range, falsetto, and accompaniment by <em>morin khuur</em> in <strong>heterophony</strong>. Performed at weddings, Naadam, and foal branding.
+                                </p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                    <div class="font-bold text-white text-xs sm:text-sm mb-1">Bogino Duu</div>
+                                    <p class="text-[11px] text-slate-400" data-i18n="s5_b1">"Short song": lively, humorous songs about daily life, love & horses.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                    <div class="font-bold text-white text-xs sm:text-sm mb-1">Magtaal</div>
+                                    <p class="text-[11px] text-slate-400" data-i18n="s5_b2">Praise odes honoring sacred mountains, wrestlers & racehorses.</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                    <div class="font-bold text-white text-xs sm:text-sm mb-1">Tuuli</div>
+                                    <p class="text-[11px] text-slate-400" data-i18n="s5_b3">Monumental sung epics (Geser, Jangar) performed for hours or days.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900 border border-amber-400/25 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">Featured Video</div>
+                                <h3 class="text-base font-bold text-white mb-2">UNESCO: Urtiin Duu</h3>
+                                <p class="text-xs text-slate-400 mb-4" data-i18n="s5_vidDesc">Experience the expansive steppe resonance and ornate falsetto of Traditional Folk Long Song.</p>
+                            </div>
+                            <a href="https://www.youtube.com/watch?v=CtVgE_iP694" target="_blank" rel="noopener noreferrer" class="video-btn flex items-center justify-center gap-2.5 w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm shadow-lg">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                <span data-i18n="watchVideo">Watch on YouTube</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Traditional Instruments -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="6">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s6_kicker">05 • Core Instruments</span>
+                        <span class="text-xs text-slate-500">06</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-5" data-i18n="s6_title">Traditional Musical Instruments</h2>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-white/5 border border-amber-400/20">
+                            <span class="text-[10px] font-bold uppercase text-amber-400">Bowed String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Morin Khuur</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i1">Two-stringed horsehead fiddle; Mongolia's national symbol.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-amber-400">Bowed String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Ikh Khuur</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i2">Large horse-headed double bass developed in the 1960s.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-sky-400">Plucked String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Tovshuur</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i3">Two-stringed lute of western Oirat dance & epics.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-sky-400">Plucked String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Yatga</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i4">Zither with 11–15 historical or 21–23 modern strings.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-emerald-400">Wind</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Tsuur</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i5">Three-holed end-blown flute combining pipe & vocal drone.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-emerald-400">Wind</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Limbe</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i6">Transverse flute using circular breathing for Urtiin Duu.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-amber-400">Bowed String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Khuuchir</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i7">Small-resonator 2 or 4-stringed folk ensemble fiddle.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <span class="text-[10px] font-bold uppercase text-rose-400">Struck String</span>
+                            <h4 class="font-bold text-white text-sm sm:text-base mt-1">Yochin</h4>
+                            <p class="text-[11px] text-slate-400 mt-1" data-i18n="s6_i8">Hammered dulcimer played with bamboo sticks.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: The Morin Khuur & Camel Coaxing Ritual -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="7">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s7_kicker">06 • Legend & Ritual</span>
+                        <span class="text-xs text-slate-500">07</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-5" data-i18n="s7_title">The Morin Khuur & Camel Coaxing Ritual</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Morin Khuur Card -->
+                        <div class="p-5 rounded-2xl bg-white/5 border border-amber-400/20 flex flex-col justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-amber-300 mb-2" data-i18n="s7_mTitle">History & Legend of the Horsehead Fiddle</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-2" data-i18n="s7_mBody">
+                                    Documented by the 13th–14th centuries. Traditionally made with wood, animal hide, and horsehair strings. Oral legends like <strong>Khukhuu Namjil</strong> (and his winged horse Jonon Khar) explain the deep emotional bond between Mongols and horses.
+                                </p>
+                            </div>
+                            <a href="https://www.youtube.com/watch?v=brwdWi-GszE" target="_blank" rel="noopener noreferrer" class="video-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                <span data-i18n="s7_v1">Morin Khuur Performance</span>
+                            </a>
+                        </div>
+
+                        <!-- Camel Coaxing Card -->
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-sky-300 mb-2" data-i18n="s7_cTitle">Inge Khööslökh (Camel Coaxing)</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-2" data-i18n="s7_cBody">
+                                    UNESCO Urgent Safeguarding List (2015). Herders sing prolonged "khuus" chants accompanied by the morin khuur to calm a female camel into accepting an orphaned or rejected calf. Featured in <em>The Story of the Weeping Camel</em> (2003).
+                                </p>
+                            </div>
+                            <a href="https://www.youtube.com/watch?v=kHhseWLhKhY" target="_blank" rel="noopener noreferrer" class="video-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                <span data-i18n="s7_v2">UNESCO Camel Ritual</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Contemporary Music & Global Reach -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="8">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s8_kicker">07 • Global Stage</span>
+                        <span class="text-xs text-slate-500">08</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-5" data-i18n="s8_title">Contemporary Music & "Hunnu Rock"</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+                        <div class="md:col-span-3 space-y-3 text-xs sm:text-sm text-slate-300">
+                            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                <strong class="text-amber-300">Altan Urag (2002)</strong> — <span data-i18n="s8_b1">Pioneered Mongolian folk-rock fusing traditional timbres with modern rock.</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                <strong class="text-sky-300">Khusugtun (2009)</strong> — <span data-i18n="s8_b2">BBC Proms (2011), Asia's Got Talent #2 (2015), Songlines Award (2021). Member Batzorig Vaanchig composed for major video games.</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/30">
+                                <strong class="text-amber-300 text-sm sm:text-base">The Hu (2016)</strong> — <span data-i18n="s8_b3">Coined <strong>"Hunnu rock"</strong> blending morin khuur, tovshuur & khöömei with metal. Nearly 900M streams across <em>The Gereg</em> (2019), <em>Rumble of Thunder</em> (2022), and <em>Hun</em> (2026). First group awarded the Order of Chinggis Khaan.</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                                <strong class="text-rose-300">Uuhai</strong> — <span data-i18n="s8_b4">Next-wave folk metal merging khöömii, urtiin duu & heavy metal; 2027 European tour for debut <em>Human Herds</em>.</span>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900 border border-amber-400/25 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">Featured Video</div>
+                                <h3 class="text-base font-bold text-white mb-2">The HU – Yuve Yuve Yu</h3>
+                                <p class="text-xs text-slate-400 mb-4" data-i18n="s8_vidDesc">Official music video showcasing traditional Mongolian instruments in global rock (145M+ views).</p>
+                            </div>
+                            <a href="https://www.youtube.com/watch?v=v4xZUr0BEfE" target="_blank" rel="noopener noreferrer" class="video-btn flex items-center justify-center gap-2.5 w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm shadow-lg">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                <span data-i18n="watchVideo">Watch on YouTube</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Evolution of Visual Art (Prehistoric to Zanabazar) -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="9">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s9_kicker">08 • Visual Art History</span>
+                        <span class="text-xs text-slate-500">09</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-6" data-i18n="s9_title">From Rock Paintings to Zanabazar</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                            <span class="text-xs font-bold text-amber-400">15,000–20,000 Years Ago</span>
+                            <h3 class="text-base sm:text-lg font-bold text-white mt-1 mb-2" data-i18n="s9_c1t">Prehistoric Cave Art</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="s9_c1b">
+                                Khoit Tsenkher Cave (Khovd Province) depicts deer, ibex, camels, and mammoths. Over 500 rock-art sites preserve early hunting and ritual scenes across Mongolia.
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+                            <span class="text-xs font-bold text-sky-400">1400–700 BCE</span>
+                            <h3 class="text-base sm:text-lg font-bold text-white mt-1 mb-2" data-i18n="s9_c2t">Bronze Age Deer Stones</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="s9_c2b">
+                                Tall monoliths carved with stylized "flying" reindeer and sun-linked antlers symbolizing shamanic passage between earth and sky, followed by Turkic "Man Stones".
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-amber-400/10 border border-amber-400/30">
+                            <span class="text-xs font-bold text-amber-300">17th Century (1635–1723)</span>
+                            <h3 class="text-base sm:text-lg font-bold text-white mt-1 mb-2" data-i18n="s9_c3t">Öndör Gegeen Zanabazar</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" data-i18n="s9_c3b">
+                                Sculptor, painter, and inventor of the Soyombo script (1686). Famous for serene gilt bronze sculptures (<em>Green Tara, White Tara</em>) exhibited globally in Rome & Turin (2026).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Mongol Zurag, B. Sharav & Contemporary Art -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="10">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s10_kicker">09 • Painting & Modern Art</span>
+                        <span class="text-xs text-slate-500">10</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-5" data-i18n="s10_title">Mongol Zurag & Venice Biennale</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                            <h3 class="text-base sm:text-lg font-bold text-amber-300" data-i18n="s10_lTitle">Traditional Mongol Zurag & B. Sharav</h3>
+                            <p class="text-slate-300 leading-relaxed" data-i18n="s10_lBody">
+                                Defined by ultra-fine brushwork, mineral colors, <strong>flat perspective</strong> (no single vanishing point), and simultaneous storytelling.
+                            </p>
+                            <p class="text-slate-300 leading-relaxed" data-i18n="s10_lBody2">
+                                Pioneer <strong>B. "Marzan" Sharav</strong> created <em>One Day in Mongolia</em> (c. 1911–1912), capturing herding, festivals, and monastic life in one vibrant canvas. During Socialism (1921–1990), masters like O. Tsevegjav (<em>Stallion Fight</em>, 1958) blended European oil with steppe themes.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                            <h3 class="text-base sm:text-lg font-bold text-sky-300" data-i18n="s10_rTitle">Contemporary Revival & Global Reach</h3>
+                            <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                                <li data-i18n="s10_a1"><strong>Uuriintuya Dagvasambuu</strong> — Poetic Buddhist motifs & women's daily life.</li>
+                                <li data-i18n="s10_a2"><strong>Gerelkhuu Ganbold</strong> — Epic battle scenes with comic/sci-fi energy.</li>
+                                <li data-i18n="s10_a3"><strong>Nomin Bold</strong> — Thangka brushwork & satire of modern Ulaanbaatar.</li>
+                            </ul>
+                            <p class="text-xs text-amber-200/90 pt-2 border-t border-white/10" data-i18n="s10_venice">
+                                <strong>61st Venice Biennale (2026):</strong> Mongolia Pavilion presented <em>"Entanglements: Connectivities Across Borders"</em> at Squero Castello.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Calligraphy, Patterns & Color Symbolism -->
+            <section class="slide-item p-6 sm:p-10 md:p-12 flex flex-col justify-between slide-scroll overflow-y-auto" data-slide="11">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-400" data-i18n="s11_kicker">10 • Script & Symbolism</span>
+                        <span class="text-xs text-slate-500">11</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white mb-5" data-i18n="s11_title">Calligraphy, Patterns & Color Symbolism</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-5">
+                        <div class="md:col-span-3 space-y-4">
+                            <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="font-bold text-amber-300 text-sm" data-i18n="s11_calTitle">Classical Mongolian Calligraphy</h4>
+                                    <p class="text-xs text-slate-300 mt-1" data-i18n="s11_calBody">Vertical script (13th c.), 90 letters from 6 strokes. UNESCO Urgent Safeguarding List (2013).</p>
+                                </div>
+                                <a href="https://www.youtube.com/watch?v=A7GIvXRn4-A" target="_blank" rel="noopener noreferrer" class="video-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                                    <span data-i18n="watchBtnShort">Video</span>
+                                </a>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                                <h4 class="font-bold text-white text-sm mb-2" data-i18n="s11_patTitle">Khee Ugalz & Traditional Crafts</h4>
+                                <p class="text-xs text-slate-300" data-i18n="s11_patBody">Over 1,500 motifs including the <em>ölzii</em> (endless knot) and Soyombo emblem. Master artisans (<em>darkhan</em>) excel in felt making (UNESCO 2026), wood carving, and Dariganga silverwork.</p>
+                            </div>
+                        </div>
+
+                        <!-- Color Symbolism Chips -->
+                        <div class="md:col-span-2 grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-100 text-slate-900"><strong class="block">Tsagaan (White)</strong><span class="text-[11px] opacity-80">Purity & peace</span></div>
+                            <div class="p-3 rounded-xl bg-blue-700 text-white"><strong class="block">Khökh (Blue)</strong><span class="text-[11px] opacity-90">Eternal Sky</span></div>
+                            <div class="p-3 rounded-xl bg-red-700 text-white"><strong class="block">Ulaan (Red)</strong><span class="text-[11px] opacity-90">Fire & vitality</span></div>
+                            <div class="p-3 rounded-xl bg-amber-400 text-slate-950"><strong class="block">Shar (Yellow)</strong><span class="text-[11px] opacity-80">Enlightenment</span></div>
+                            <div class="p-3 rounded-xl bg-emerald-700 text-white"><strong class="block">Nogoon (Green)</strong><span class="text-[11px] opacity-90">Nature & renewal</span></div>
+                            <div class="p-3 rounded-xl bg-zinc-900 border border-white/20 text-white"><strong class="block">Khar (Black)</strong><span class="text-[11px] opacity-80">Strength & protection</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Conclusion & Q&A -->
+            <section class="slide-item flex flex-col items-center justify-center text-center p-6 sm:p-12 md:p-16" data-slide="12">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3" data-i18n="s12_kicker">11 • Conclusion</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mb-4" data-i18n="s12_title">Tradition Meets the Future</h2>
+                <p class="text-sm sm:text-lg text-slate-300 max-w-2xl mb-8 leading-relaxed" data-i18n="s12_body">
+                    Mongolian music and art remain vibrant precisely because they evolve—carrying nomadic values from ancient steppe rituals to UNESCO heritage halls, global metal stages, and the Venice Biennale.
+                </p>
+
+                <div class="gold-divider w-48 mb-8"></div>
+
+                <div class="p-5 rounded-2xl bg-white/5 border border-white/10 max-w-md w-full">
+                    <div class="text-lg sm:text-xl font-bold text-amber-300 mb-1" data-i18n="s12_thanks">Thank You for Listening!</div>
+                    <div class="text-xs sm:text-sm text-slate-400 mb-3" data-i18n="s12_qa">Questions & Discussion</div>
+                    <div class="text-xs text-slate-300 font-medium">B. Munkh-Amgalanbaatar • 2026</div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="h-14 px-4 sm:px-6 flex items-center justify-between border-t border-white/10 bg-[#0B1120]/90 backdrop-blur-md z-30 shrink-0">
+        <!-- Prev Button -->
+        <button onclick="prevSlide()" id="prevBtn" class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs sm:text-sm font-medium text-white transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span data-i18n="navPrev">Previous</span>
+        </button>
+
+        <!-- Progress Dots / Bar -->
+        <div class="flex-1 max-w-md mx-4 hidden sm:flex items-center gap-1.5" id="progressDots"></div>
+
+        <!-- Mobile Slide Text -->
+        <div class="sm:hidden text-xs text-slate-400">
+            <span class="text-amber-400 font-bold" id="mobileSlideNum">1</span> / 12
+        </div>
+
+        <!-- Next Button -->
+        <button onclick="nextSlide()" id="nextBtn" class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-lg shadow-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed">
+            <span data-i18n="navNext">Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+    </footer>
+
+    <!-- Presentation Logic & Bilingual Dictionary (EN / MN) -->
+    <script>
+        const translations = {
+            en: {
+                headerTitle: "Mongolian Music & Art",
+                headerSub: "English Assignment • B. Munkh-Amgalanbaatar",
+                estTime: "15–20 Min Deck",
+                watchVideo: "Watch on YouTube",
+                watchBtnShort: "Video",
+                navPrev: "Previous",
+                navNext: "Next",
+                s1_badge: "English Assignment • Cultural Research Presentation",
+                s1_title: "Mongolian Music & Art",
+                s1_subtitle: "From Steppe Nomadic Traditions & UNESCO Heritage to Global Contemporary Culture",
+                s1_prepLabel: "Prepared By",
+                s1_dateLabel: "Research Year",
+                s1_durLabel: "Duration",
+                s1_durVal: "15–20 Minutes",
+                s2_kicker: "01 • Overview",
+                s2_title: "A Living Nomadic Cultural System",
+                s2_p1: "Mongolian music and art are shaped by nomadic pastoralism, the steppe environment, shamanism, Tibetan Buddhism, 20th-century socialism, and post-1990 globalization.",
+                s2_p2: "Rather than existing as isolated museum pieces, traditional arts are utilitarian and social: portable ger frames display carved cosmology, the morin khuur accompanies heroic epics and camel-birthing rituals, and ornamental patterns carry wishes for protection.",
+                s2_noteTitle: "Important Nuance:",
+                s2_noteBody: "Traditions are dynamic—not frozen blueprints. Regional styles vary between eastern Khalkha and western Oirat communities.",
+                s2_stat1: "UNESCO Heritage Elements",
+                s2_stat1Sub: "As of 2026",
+                s2_stat2: "Years of Long Song",
+                s2_stat2Sub: "Urtiin Duu History",
+                s2_stat3: "Traditional Patterns",
+                s2_stat3Sub: "Khee Ugalz Motifs",
+                s2_stat4: "Global Streams",
+                s2_stat4Sub: "The Hu (Hunnu Rock)",
+                s3_kicker: "02 • Global Recognition",
+                s3_title: "UNESCO Intangible Cultural Heritage",
+                s3_sub: "Mongolia ratified the UNESCO Convention on June 29, 2005 (11 Representative • 8 Urgent Safeguarding)",
+                s3_th1: "Element",
+                s3_th2: "Year",
+                s3_th3: "UNESCO List",
+                s3_th4: "Domain",
+                s4_kicker: "03 • Traditional Vocal Music",
+                s4_title: "Khöömei: Throat & Overtone Singing",
+                s4_p1: "Originating in the Altai Mountains of western Mongolia, khöömei (or hooliin chor, 'throat harmony') allows a single vocalist to produce two or more distinct pitches simultaneously: a low drone paired with whistle-like harmonic overtones.",
+                s4_t1: "Pressure-based technique shaping high harmonics with throat, tongue, and lips.",
+                s4_t2: "Deep, resonant growling bass drone paired with shimmering overtones.",
+                s4_t3: "Bright whistling melodies. Transitioned from herding rituals to concert stages in the early 1950s (pioneered by S. Tsedee of Khovd), with growing numbers of female performers today.",
+                s4_vidDesc: "Watch authentic Mongolian master throat singers demonstrating overtone harmony.",
+                s5_kicker: "04 • Traditional Vocal Music",
+                s5_title: "Urtiin Duu (Long Song) & Oral Epics",
+                s5_urtiinTitle: "Urtiin Duu (Long Song)",
+                s5_urtiinBody: "Dating back roughly 2,000 years, each syllable is stretched across ornate melodies—a 4-minute song may contain as few as 10 words. Characterized by free rhythm, wide vocal range, falsetto, and accompaniment by morin khuur in heterophony.",
+                s5_b1: "'Short song': lively, humorous songs about daily life, love & horses.",
+                s5_b2: "Praise odes honoring sacred mountains, wrestlers & racehorses.",
+                s5_b3: "Monumental sung epics (Geser, Jangar) performed for hours or days.",
+                s5_vidDesc: "Experience the expansive steppe resonance and ornate falsetto of Traditional Folk Long Song.",
+                s6_kicker: "05 • Core Instruments",
+                s6_title: "Traditional Musical Instruments",
+                s6_i1: "Two-stringed horsehead fiddle; Mongolia's national symbol.",
+                s6_i2: "Large horse-headed double bass developed in the 1960s.",
+                s6_i3: "Two-stringed lute of western Oirat dance & epics.",
+                s6_i4: "Zither with 11–15 historical or 21–23 modern strings.",
+                s6_i5: "Three-holed end-blown flute combining pipe & vocal drone.",
+                s6_i6: "Transverse flute using circular breathing for Urtiin Duu.",
+                s6_i7: "Small-resonator 2 or 4-stringed folk ensemble fiddle.",
+                s6_i8: "Hammered dulcimer played with bamboo sticks.",
+                s7_kicker: "06 • Legend & Ritual",
+                s7_title: "The Morin Khuur & Camel Coaxing Ritual",
+                s7_mTitle: "History & Legend of the Horsehead Fiddle",
+                s7_mBody: "Documented by the 13th–14th centuries. Traditionally made with wood, animal hide, and horsehair strings. Oral legends like Khukhuu Namjil (and his winged horse Jonon Khar) explain the deep emotional bond between Mongols and horses.",
+                s7_v1: "Morin Khuur Performance",
+                s7_cTitle: "Inge Khööslökh (Camel Coaxing)",
+                s7_cBody: "UNESCO Urgent Safeguarding List (2015). Herders sing prolonged 'khuus' chants accompanied by the morin khuur to calm a female camel into accepting an orphaned or rejected calf. Featured in The Story of the Weeping Camel (2003).",
+                s7_v2: "UNESCO Camel Ritual",
+                s8_kicker: "07 • Global Stage",
+                s8_title: "Contemporary Music & 'Hunnu Rock'",
+                s8_b1: "Pioneered Mongolian folk-rock fusing traditional timbres with modern rock.",
+                s8_b2: "BBC Proms (2011), Asia's Got Talent #2 (2015), Songlines Award (2021). Member Batzorig Vaanchig composed for major video games.",
+                s8_b3: "Coined 'Hunnu rock' blending morin khuur, tovshuur & khöömei with metal. Nearly 900M streams across The Gereg (2019), Rumble of Thunder (2022), and Hun (2026). First group awarded the Order of Chinggis Khaan.",
+                s8_b4: "Next-wave folk metal merging khöömii, urtiin duu & heavy metal; 2027 European tour for debut Human Herds.",
+                s8_vidDesc: "Official music video showcasing traditional Mongolian instruments in global rock (145M+ views).",
+                s9_kicker: "08 • Visual Art History",
+                s9_title: "From Rock Paintings to Zanabazar",
+                s9_c1t: "Prehistoric Cave Art",
+                s9_c1b: "Khoit Tsenkher Cave (Khovd Province) depicts deer, ibex, camels, and mammoths. Over 500 rock-art sites preserve early hunting and ritual scenes across Mongolia.",
+                s9_c2t: "Bronze Age Deer Stones",
+                s9_c2b: "Tall monoliths carved with stylized 'flying' reindeer and sun-linked antlers symbolizing shamanic passage between earth and sky, followed by Turkic 'Man Stones'.",
+                s9_c3t: "Öndör Gegeen Zanabazar",
+                s9_c3b: "Sculptor, painter, and inventor of the Soyombo script (1686). Famous for serene gilt bronze sculptures (Green Tara, White Tara) exhibited globally in Rome & Turin (2026).",
+                s10_kicker: "09 • Painting & Modern Art",
+                s10_title: "Mongol Zurag & Venice Biennale",
+                s10_lTitle: "Traditional Mongol Zurag & B. Sharav",
+                s10_lBody: "Defined by ultra-fine brushwork, mineral colors, flat perspective (no single vanishing point), and simultaneous storytelling.",
+                s10_lBody2: "Pioneer B. 'Marzan' Sharav created One Day in Mongolia (c. 1911–1912), capturing herding, festivals, and monastic life in one vibrant canvas. During Socialism (1921–1990), masters like O. Tsevegjav blended European oil with steppe themes.",
+                s10_rTitle: "Contemporary Revival & Global Reach",
+                s10_a1: "Uuriintuya Dagvasambuu — Poetic Buddhist motifs & women's daily life.",
+                s10_a2: "Gerelkhuu Ganbold — Epic battle scenes with comic/sci-fi energy.",
+                s10_a3: "Nomin Bold — Thangka brushwork & satire of modern Ulaanbaatar.",
+                s10_venice: "61st Venice Biennale (2026): Mongolia Pavilion presented 'Entanglements: Connectivities Across Borders' at Squero Castello.",
+                s11_kicker: "10 • Script & Symbolism",
+                s11_title: "Calligraphy, Patterns & Color Symbolism",
+                s11_calTitle: "Classical Mongolian Calligraphy",
+                s11_calBody: "Vertical script (13th c.), 90 letters from 6 strokes. UNESCO Urgent Safeguarding List (2013).",
+                s11_patTitle: "Khee Ugalz & Traditional Crafts",
+                s11_patBody: "Over 1,500 motifs including the ölzii (endless knot) and Soyombo emblem. Master artisans (darkhan) excel in felt making (UNESCO 2026), wood carving, and Dariganga silverwork.",
+                s12_kicker: "11 • Conclusion",
+                s12_title: "Tradition Meets the Future",
+                s12_body: "Mongolian music and art remain vibrant precisely because they evolve—carrying nomadic values from ancient steppe rituals to UNESCO heritage halls, global metal stages, and the Venice Biennale.",
+                s12_thanks: "Thank You for Listening!",
+                s12_qa: "Questions & Discussion"
+            },
+            mn: {
+                headerTitle: "Монголын Хөгжим ба Дүрслэх Урлаг",
+                headerSub: "Англи хэлний бие даалт • Б. Мөнх-Амгаланбаатар",
+                estTime: "15–20 Минутын Илтгэл",
+                watchVideo: "YouTube дээр үзэх",
+                watchBtnShort: "Бичлэг",
+                navPrev: "Өмнөх",
+                navNext: "Дараах",
+                s1_badge: "Англи хэлний бие даалт • Соёл судлалын илтгэл",
+                s1_title: "Монголын Хөгжим ба Дүрслэх Урлаг",
+                s1_subtitle: "Тал нутгийн нүүдэлчин уламжлал, ЮНЕСКО-гийн өвөөс дэлхийн орчин үеийн урлагт",
+                s1_prepLabel: "Бэлтгэсэн",
+                s1_dateLabel: "Судалгааны он",
+                s1_durLabel: "Үргэлжлэх хугацаа",
+                s1_durVal: "15–20 Минут",
+                s2_kicker: "01 • Ерөнхий тойм",
+                s2_title: "Амьд Нүүдэлчний Соёлын Тогтолцоо",
+                s2_p1: "Монголын хөгжим, дүрслэх урлаг нь нүүдэлчин мал аж ахуй, тал нутгийн байгаль, бөө мөргөл, Төвөдийн буддизм, XX зууны социализм болон 1990 оны дараах даяаршлын нөлөөгөөр бүрэлдсэн.",
+                s2_p2: "Уламжлалт урлаг нь зөвхөн музейн үзмэр бус, амьдралд ойр хэрэглээний шинжтэй: монгол гэр, морин хуур, хээ угалз бүгд хамгаалалт, эв нэгдэл, сайн сайхныг бэлгэддэг.",
+                s2_noteTitle: "Чухал анхааруулга:",
+                s2_noteBody: "Монголын урлаг нь нэг загварт царцсан бус, байнгын хөгжиж өөрчлөгддөг. Зүүн Халх болон баруун Ойрад нутгийн онцлог ялгаатай.",
+                s2_stat1: "ЮНЕСКО-гийн Өвүүд",
+                s2_stat1Sub: "2026 оны байдлаар",
+                s2_stat2: "Уртын дууны түүх",
+                s2_stat2Sub: "2,000 гаруй жил",
+                s2_stat3: "Уламжлалт хээ угалз",
+                s2_stat3Sub: "1,500+ төрөл зүйл",
+                s2_stat4: "Дэлхийн сонсолт",
+                s2_stat4Sub: "The Hu (Хүннү рок)",
+                s3_kicker: "02 • Дэлхий дахины үнэлэмж",
+                s3_title: "ЮНЕСКО-гийн Биет Бус Соёлын Өв",
+                s3_sub: "Монгол Улс 2005 оны 6-р сарын 29-нд нэгдэн орсон (11 Төлөөллийн • 8 Яаралтай хамгаалах жагсаалт)",
+                s3_th1: "Өвийн нэр",
+                s3_th2: "Он",
+                s3_th3: "ЮНЕСКО Жагсаалт",
+                s3_th4: "Салбар",
+                s4_kicker: "03 • Уламжлалт дуулаачдын урлаг",
+                s4_title: "Хөөмий: Хоолойн Гармоник Урлаг",
+                s4_p1: "Баруун Монголын Алтайн уулнаас үүсэлтэй хөөмий (хоолойн цоор) нь нэг дуучин нэгэн зэрэг хоёр ба түүнээс дээш өнгө гаргах хосгүй чадвар бөгөөд нам дууны дэвсгэр дээр исгэрэх мэт өндөр өнгийг хослуулдаг.",
+                s4_t1: "Хоолой, хэл, уруулын нарийн хөдөлгөөнөөр өндөр өнгө гаргах арга.",
+                s4_t2: "Гүн, хүнгэнэсэн басс дуугаралтыг өндөр өнгөтэй хослуулах техник.",
+                s4_t3: "Тод исгэрэх аялгуу. 1950-иад оноос тайзны урлаг болон хөгжиж (Ховдын С.Цэдээ), орчин үед эмэгтэй хөөмийчид олширч байна.",
+                s4_vidDesc: "Монголын алдарт хөөмийчдийн ЮНЕСКО-д бүртгэгдсэн жинхэнэ тоглолтыг үзнэ үү.",
+                s5_kicker: "04 • Уламжлалт дуулаачдын урлаг",
+                s5_title: "Уртын Дуу ба Тууль",
+                s5_urtiinTitle: "Уртын Дуу (Urtiin Duu)",
+                s5_urtiinBody: "Ойролцоогоор 2,000 жилийн түүхтэй. Нэг үеийг уртаар шуранхайлан сунгаж дуулдаг тул 4 минутын дуунд ердөө 10 орчим үг багтах нь бий. Хурим найр, Наадам, унага тамгалах ёслолд дуулна.",
+                s5_b1: "Богино дуу: Өдөр тутмын амьдрал, хайр, морины тухай хөгжилтэй дуу.",
+                s5_b2: "Магтаал: Ариун уул ус, бөхчүүд, хурдан морьдыг магтан дуулах.",
+                s5_b3: "Тууль: Гэсэр, Жангар зэрэг олон цаг, хоног үргэлжилдэг баатарлаг тууль.",
+                s5_vidDesc: "Уртын дууны уужим тал нутгийн цуурай, шуранхайг сонсоно уу.",
+                s6_kicker: "05 • Гол хөгжмийн зэмсгүүд",
+                s6_title: "Үндэсний Хөгжмийн Зэмсгүүд",
+                s6_i1: "Хоёр чавхдаст морин толгойт хуур; Монголын үндэсний бэлгэ тэмдэг.",
+                s6_i2: "1960-аад онд бүтээгдсэн томоохон басс морин хуур.",
+                s6_i3: "Баруун Ойрадын биелгээ, туулийн хоёр чавхдаст хөгжим.",
+                s6_i4: "11–15 эртний эсвэл 21–23 орчин үеийн утастай чавхдаст хөгжим.",
+                s6_i5: "Алтайн Урианхайн 3 нүхтэй, хоолойтой хослуулан үлээх бишгүүр.",
+                s6_i6: "Битүү амьсгаагаар уртын дуу тоглох хөндлөн лимбэ.",
+                s6_i7: "Жижиг цартай 2 эсвэл 4 чавхдаст нумт хөгжим.",
+                s6_i8: "Хулсан цохиураар тоглох хөгжмийн зэмсэг.",
+                s7_kicker: "06 • Домог ба Зан үйл",
+                s7_title: "Морин Хуур ба Ингэ Хөөслөх Ёсон",
+                s7_mTitle: "Морин Хуурын Түүх ба Домог",
+                s7_mBody: "XIII–XIV зууны сурвалжид тэмдэглэгдсэн. Хөхөө Намжил болон түүний далавчит Жонон хар морины тухай домог нь монголчуудын адуутай холбоотой гүн хайр сэтгэлийг харуулдаг.",
+                s7_v1: "Морин хуурын тоглолт",
+                s7_cTitle: "Ингэ Хөөслөх (Ботго авхуулах зан үйл)",
+                s7_cBody: "ЮНЕСКО-гийн Яаралтай хамгаалах жагсаалт (2015). Малчид морин хуур эгшиглүүлэн 'хөөс' хэмээн уянгалуулж, өнчин эсвэл гологдсон ботгыг эх тэмээнд нь авхуулдаг.",
+                s7_v2: "ЮНЕСКО: Ингэ хөөслөх",
+                s8_kicker: "07 • Дэлхийн тайз",
+                s8_title: "Орчин Үеийн Хөгжим ба 'Хүннү Рок'",
+                s8_b1: "Үндэсний хөгжмийг рок хөгжимтэй хослуулсан анхдагч хамтлаг.",
+                s8_b2: "BBC Proms (2011), Asia's Got Talent дэд байр (2015), Songlines шагнал (2021). В.Батзориг олон улсын видео тоглоомд хөгжим бичсэн.",
+                s8_b3: "Морин хуур, товшуур, хөөмийг металл роктой хослуулан 'Хүннү рок' урсгалыг үүсгэсэн. Бараг 900 сая сонсолттой, Чингис хааны одонт анхны хамтлаг.",
+                s8_b4: "Хөөмий, уртын дуу, морин хуурыг хүнд металлтай хослуулсан шинэ үеийн хамтлаг.",
+                s8_vidDesc: "Үндэсний хөгжмөө дэлхийн рок тайзанд гаргасан албан ёсны клип (145M+ үзэлт).",
+                s9_kicker: "08 • Дүрслэх урлагийн түүх",
+                s9_title: "Хадны Зургаас Занабазар Хүртэл",
+                s9_c1t: "Эртний хадны зураг",
+                s9_c1b: "Хойд Цэнхэрийн агуйд (Ховд) буга, янгир, тэмээ, арслан заан дүрслэгдсэн байдаг. Монгол даяар 500 гаруй хадны зургийн дурсгал бий.",
+                s9_c2t: "Хүрэл зэвсгийн Буган чулуу",
+                s9_c2b: "Тэнгэр, газрыг холбосон 'нисдэг' буга сийлсэн хөшөөнүүд, дараа нь Түрэгийн хүн чулууд бий болсон.",
+                s9_c3t: "Өндөр Гэгээн Занабазар",
+                s9_c3b: "Соёмбо үсгийг зохиогч (1686), алдарт уран барималч. Ногоон Дарь Эх, Цагаан Дарь Эх зэрэг бүтээлүүд нь 2026 онд Ром, Туринд дэлгэгдсэн.",
+                s10_kicker: "09 • Уран зураг ба Орчин үе",
+                s10_title: "Монгол Зураг ба Венецийн Биенналь",
+                s10_lTitle: "Уламжлалт Монгол Зураг ба Б. Шарав",
+                s10_lBody: "Нарийн бийрийн таталт, эрдэс будаг, хавтгай хэтийн төлөвөөр олон үйл явдлыг зэрэг харуулдаг онцлогтой.",
+                s10_lBody2: "Б. 'Марзан' Шарав 'Монголын нэг өдөр' (1911–1912) бүтээлээ туурвисан. Социализмын үед О.Цэвэгжав зэрэг зураачид тосон будгийг монгол сэдэвтэй хослуулсан.",
+                s10_rTitle: "Орчин үеийн сэргэн мандалт",
+                s10_a1: "Д.Үүрийнтуяа — Буддын хээ, монгол эмэгтэйчүүдийн өдөр тутмын амьдрал.",
+                s10_a2: "Г.Гэрэлхүү — Туульсын тулааныг комик, зөгнөлт өнгө аястай хослуулдаг.",
+                s10_a3: "Б.Номин — Танка зургийн техникээр орчин үеийн Улаанбаатарыг егөөдөн зурдаг.",
+                s10_venice: "61 дэх Венецийн Биенналь (2026): Монголын павильон 'Entanglements: Connectivities Across Borders' үзэсгэлэнг дэлгэсэн.",
+                s11_kicker: "10 • Бичиг ба Бэлгэдэл",
+                s11_title: "Уран Бичлэг, Хээ Угалз ба Өнгөний Бэлгэдэл",
+                s11_calTitle: "Монгол Уран Бичлэг",
+                s11_calBody: "XIII зууны босоо бичиг, 6 үндсэн зурлагаас бүтэх 90 үсэг. ЮНЕСКО-гийн Яаралтай хамгаалах жагсаалт (2013).",
+                s11_patTitle: "Хээ Угалз ба Гар Урлал",
+                s11_patBody: "Өлзий утас, Соёмбо зэрэг 1,500 гаруй хээ. Дархчууд эсгий урлал (ЮНЕСКО 2026), сийлбэр, Дарьганга мөнгөн урлалаараа алдартай.",
+                s12_kicker: "11 • Дүгнэлт",
+                s12_title: "Уламжлал ба Ирээдүйн Уулзвар",
+                s12_body: "Монголын хөгжим, урлаг нь байнга шинэчлэгдэн хөгждөг тул нүүдэлчний үнэт зүйлсийг эртний зан үйлээс ЮНЕСКО, дэлхийн рок тайз, Венецийн Биеннальд хүргэж чадаж байна.",
+                s12_thanks: "Анхаарал хандуулсанд баярлалаа!",
+                s12_qa: "Асуулт ба Хэлэлцүүлэг"
+            }
+        };
+
+        let currentSlide = 1;
+        const totalSlides = 12;
+        let currentLang = 'en';
+
+        const slides = document.querySelectorAll('.slide-item');
+        const currentSlideNum = document.getElementById('currentSlideNum');
+        const mobileSlideNum = document.getElementById('mobileSlideNum');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressDots = document.getElementById('progressDots');
+
+        // Build progress bars
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot = document.createElement('button');
+            dot.className = `h-1.5 flex-1 rounded-full transition-all cursor-pointer ${i === 1 ? 'bg-amber-400' : 'bg-white/15 hover:bg-white/30'}`;
+            dot.title = `Slide ${i}`;
+            dot.onclick = () => goToSlide(i);
+            progressDots.appendChild(dot);
+        }
+
+        function updateSlideUI() {
+            slides.forEach(s => {
+                s.classList.remove('active');
+                if (parseInt(s.dataset.slide) === currentSlide) {
+                    s.classList.add('active');
+                }
+            });
+            currentSlideNum.textContent = currentSlide;
+            mobileSlideNum.textContent = currentSlide;
+            prevBtn.disabled = currentSlide === 1;
+            nextBtn.disabled = currentSlide === totalSlides;
+
+            const dots = progressDots.querySelectorAll('button');
+            dots.forEach((d, idx) => {
+                if (idx + 1 === currentSlide) {
+                    d.className = 'h-1.5 flex-1 rounded-full bg-amber-400 transition-all cursor-pointer';
+                } else if (idx + 1 < currentSlide) {
+                    d.className = 'h-1.5 flex-1 rounded-full bg-amber-400/50 transition-all cursor-pointer';
+                } else {
+                    d.className = 'h-1.5 flex-1 rounded-full bg-white/15 hover:bg-white/30 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        function goToSlide(num) {
+            if (num >= 1 && num <= totalSlides) {
+                currentSlide = num;
+                updateSlideUI();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlideUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlideUI();
+            }
+        }
+
+        // Language Toggle (EN / MN)
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'mn' : 'en';
+            const badgeEN = document.getElementById('badgeEN');
+            const badgeMN = document.getElementById('badgeMN');
+
+            if (currentLang === 'mn') {
+                badgeMN.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 transition-all';
+                badgeEN.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full text-slate-400 transition-all';
+            } else {
+                badgeEN.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 transition-all';
+                badgeMN.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full text-slate-400 transition-all';
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerHTML = translations[currentLang][key];
+                }
+            });
+        }
+
+        // Fullscreen toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Touch swipe support for mobile/tablet
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const canvas = document.getElementById('presentationCanvas');
+
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) nextSlide();
+            if (touchEndX - touchStartX > 50) prevSlide();
+        }, { passive: true });
+
+        updateSlideUI();
+    </script>
+</body>
+</html>
